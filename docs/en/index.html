@@ -127,9 +127,9 @@
   <div class="grid">
     <div class="card"><h3>Works offline</h3><p>The voice lives on your computer or home server. No account, no API key, no monthly fee, no character limit. Your text goes nowhere.</p></div>
     <div class="card"><h3>Gets the stress right</h3><p>Lithuanian has three pitch accents, and standard espeak-ng puts the stress on the wrong syllable in about half of the words. So this voice does not use espeak's stress: it takes it from a dictionary of 189,262 word forms.</p></div>
-    <div class="card"><h3>Numbers in the right case</h3><p>„Kompensacija nuo 2000 eurų“, „15:30“, „25 °C“ — numbers, times, units and abbreviations are expanded into words with the right Lithuanian endings before synthesis, not read digit by digit.</p></div>
-    <div class="card"><h3>Home Assistant</h3><p>Connects over the Wyoming protocol on its own port, next to your existing Piper add-on — nothing that already works is touched. Tested live with a Voice PE speaker.</p></div>
-    <div class="card"><h3>The first Lithuanian voice in Piper</h3><p>Latvian has been in the Piper catalogue since October 2024, Estonian since August 2026. Lithuanian never was — until 17 September 2026, when Reginutė became the first Lithuanian voice in the official catalogue. In the Home Assistant Piper add-on she is expected with Piper 1.9.0 (not released yet).</p></div>
+    <div class="card"><h3>Numbers in the right case</h3><p>„Kompensacija nuo 2000 eurų“, „15:30“, „25 °C“ — numbers, times, units and abbreviations are expanded into words with the right Lithuanian endings before synthesis, not read digit by digit. Our server and the Python path do this; the Home Assistant Piper add-on has no expander.</p></div>
+    <div class="card"><h3>Home Assistant</h3><p>Since 4 December 2026 — straight from the Piper add-on (2.5.5): just pick her from the voice list. Our Wyoming server with the number expander runs next to your existing Piper add-on on its own port and touches nothing that already works; tested live with a Voice PE speaker.</p></div>
+    <div class="card"><h3>The first Lithuanian voice in Piper</h3><p>Latvian has been in the Piper catalogue since October 2024, Estonian since August 2026. Lithuanian never was — until 17 September 2026, when Reginutė became the first Lithuanian voice in the official catalogue. Since 4 December 2026 she also speaks in the Home Assistant Piper add-on (2.5.5, with Piper 1.9.0).</p></div>
     <div class="card"><h3>Open licence</h3><p>Code — GPL-3.0, voice — CC-BY-4.0, inherited from the corpus. Use it, change it and share it, with attribution. You download the whole model; nothing is rented.</p></div>
   </div>
 </section>
@@ -154,10 +154,12 @@
 
 <section class="wrap">
   <h2>How to start</h2>
-  <p>You need the released <code>piper-tts</code> wheel — no fork, no patches. The voice also needs
-  the stress-aware phonemizer from the same folder: without it Piper would feed the model bare
-  letters and it would not speak Lithuanian.</p>
-  <p>Two paths, both tested on a clean Linux container. <b>Home Assistant</b> — a Wyoming server: its own
+  <p><b>Simplest.</b> Home Assistant: update the Piper add-on to 2.5.5 or newer and pick Reginutė
+  (<code>lt_LT-reginute1-medium</code>) as the voice in your Assist pipeline. Without Home Assistant:
+  <code>pip install "piper-tts>=1.9.0"</code> — since that version the stress-aware phonemizer is part of
+  Piper itself (<a href="https://github.com/RobertasTa/reginute/blob/main/README_EN.md#simplest--piper-190-and-home-assistant">README_EN, “Simplest”</a>).</p>
+  <p>If you want numbers, times and abbreviations read with the right Lithuanian endings, take one of our
+  paths with the expander; both tested on a clean Linux container. <b>Home Assistant</b> — a Wyoming server: its own
   Python environment, every file from Hugging Face and a systemd service, about 5 minutes —
   <a href="https://github.com/RobertasTa/reginute/blob/main/README_EN.md#install-path-b--home-assistant-via-wyoming">README_EN, “Install path B”</a>.
   <b>Plain Piper</b> (one Python function) —
@@ -174,9 +176,9 @@
   <div class="grid">
     <div class="card"><h3>Lightning fast</h3><p>Recognises a voice command in 0.18 s. Whisper-family models (Paprika included) take 3.55 s on the same mini PC: they encode a 30-second window for every phrase, however short.</p></div>
     <div class="card"><h3>No graphics card</h3><p>4 CPU cores and 4 GB of RAM are enough — a mini PC or a Proxmox container. The model is 0.7 GB.</p></div>
-    <div class="card"><h3>More accurate</h3><p>On read speech (FLEURS) it gets 8.3 % of words wrong, Paprika 12.0 %. Home Assistant's default Whisper <i>base</i> in Lithuanian: 88 %.</p></div>
+    <div class="card"><h3>More accurate</h3><p>On read speech (FLEURS) it gets 8.3 % of words wrong, Paprika 12.0 %. Whisper <i>base</i>, which Home Assistant offered for Lithuanian until 4 December 2026: 88 %.</p></div>
     <div class="card"><h3>At home, not in the cloud</h3><p>Everything runs on your own machine; nothing is sent anywhere. Home Assistant connects the ears the same Wyoming way as the voice.</p></div>
-    <div class="card"><h3>A different engine — started differently</h3><p>Paprika is a Whisper model: it runs on <code>faster-whisper</code>, the same engine as the usual Home Assistant Whisper add-on. LT_ausys is a different kind of model (a transducer, ONNX), and that add-on does not offer it by itself — our proposal to add it is still waiting for review. So the ears run in their own small Wyoming server (Python environment or Docker, about 5 minutes, <a href="https://github.com/RobertasTa/lt-ausys#b-wyoming-server-any-linux-tested-in-a-proxmox-lxc-container">recipe</a>) and are added to Home Assistant as a separate Wyoming service. Paprika can stay next to it as a backup.</p></div>
+    <div class="card"><h3>Now in the Home Assistant Whisper add-on</h3><p>Paprika is a Whisper model: it runs on <code>faster-whisper</code>, the same engine as the usual Home Assistant Whisper add-on. LT_ausys is a different kind of model (a transducer, ONNX). Since 4 December 2026 the Whisper add-on (3.7.0) picks it for Lithuanian by itself: language <code>lt</code> and the default settings are enough. With an older add-on the ears run in their own small Wyoming server (Python environment or Docker, about 5 minutes, <a href="https://github.com/RobertasTa/lt-ausys#b-wyoming-server-any-linux-tested-in-a-proxmox-lxc-container">recipe</a>) and are added to Home Assistant as a separate Wyoming service. Paprika can stay next to it as a backup.</p></div>
     <div class="card"><h3>In our home</h3><p>Our speaker, Alisa, has been listening with them since 24 October 2026. First day: 13 commands out of 13, each in about 0.3 s, without any extra training on the owner's voice. One home's experience, not a measurement.</p></div>
   </div>
   <p>Before that our ears were <a href="https://huggingface.co/kristijonas/paprika-whisper-lt-v3"><b>Paprika</b></a> —

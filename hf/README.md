@@ -60,9 +60,12 @@ and a dictionary holding one entry per spelling cannot express that.
 
 Plain Piper with a `text` voice feeds the model **raw letters, not IPA**, and
 will not produce Lithuanian. A `PhonemeType.LITHUANIAN` contribution to
-piper1-gpl (in the shape of `phonemize_japanese`) has been merged and is
-expected in Piper 1.9.0, which is not released yet; until then, ship those
-files next to the model.
+piper1-gpl (in the shape of `phonemize_japanese`) was merged and shipped in
+**Piper 1.9.0** (2026-12-03), together with the three tables: with the
+catalogue config (`phoneme_type: lithuanian`), Piper 1.9.0 or newer speaks this
+voice by itself. The config in this repository is the `text` one (for older
+Piper and for the number expander below) — with it, ship those files next to
+the model.
 
 The phonemizer also normalizes text before phonemizing — numbers with the
 right case endings, clock times, units and letter-by-letter abbreviations
@@ -77,9 +80,14 @@ voice.
 
 ## Home Assistant
 
-**Today — through Wyoming, about five minutes.** Reginutė runs as a separate
-Wyoming service beside your existing Piper add-on; nothing that already works is
-touched.
+**Simplest — the Piper add-on, 2.5.5 or newer** (since 2026-12-04, with Piper
+1.9.0): pick Reginutė (`lt_LT-reginute1-medium`) as the voice of your Assist
+pipeline. The add-on's 2.5.5 release notes say so in their first point. It has
+no number expander, so numbers often come out with the wrong case endings.
+
+**With the number expander — through Wyoming, about five minutes.** Reginutė
+runs as a separate Wyoming service beside your existing Piper add-on; nothing
+that already works is touched.
 
 Any Linux, as root (otherwise with `sudo`); tested on 2026-10-24 on a clean Ubuntu 24.04 container:
 
@@ -124,13 +132,14 @@ Devices & Services → Add integration → Wyoming Protocol**, the host and port
 your Assist pipeline. Speed and voice name come from the model and its config;
 there is nothing to set.
 
-Once Piper 1.9.0 is released, Reginutė should work straight from the Home
-Assistant Piper add-on, and this server will no longer be needed. That is our
-expectation — we will check it when it is out.
+Since 2026-12-04 Reginutė also works straight from the Home Assistant Piper
+add-on (2.5.5, see above). This server stays for the number expander and for
+add-ons older than 2.5.5.
 
 **Ears** (speech → text) in Lithuanian, on a CPU —
-[LT_ausys](https://huggingface.co/RobertasTa/lt-ausys): ~0.2 s per command,
-connected the same Wyoming way.
+[LT_ausys](https://huggingface.co/RobertasTa/lt-ausys): ~0.2 s per command.
+Since 2026-12-04 the Home Assistant Whisper add-on (3.7.0) uses it for
+Lithuanian by itself.
 
 ## Licence and lineage
 
@@ -194,6 +203,10 @@ above extends about his own numbers.
 
 ## For catalogue maintainers (piper-voices / piper1-gpl)
 
+**Done** — both merged (piper1-gpl #296 on 2026-09-15, piper-voices #103 on
+2026-09-17) and released in Piper 1.9.0 (2026-12-03), which ships the
+dictionary as package data. Kept for the record.
+
 Nothing here is a new convention — each point follows something already
 merged into Piper.
 
@@ -228,8 +241,9 @@ In the official Piper catalogue since 2026-09-17
 ([PR #103](https://huggingface.co/rhasspy/piper-voices/discussions/103)); the
 phonemizer was merged into piper1-gpl on 2026-09-15
 ([PR #296](https://github.com/OHF-Voice/piper1-gpl/pull/296)) and ships with
-Piper 1.9.0 — from that release plain `piper` speaks with this voice. Until then,
-use the files and the wrapper in this repo.
+Piper 1.9.0, released 2026-12-03: plain `piper-tts` speaks this voice, and
+since 2026-12-04 so does the Home Assistant Piper add-on (2.5.5). The files and
+the wrapper in this repo stay for the number expander and for older Piper.
 
 ## Used in
 

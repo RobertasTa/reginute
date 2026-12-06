@@ -46,10 +46,14 @@ Answer in the language the user writes in. Most users will write Lithuanian.
 3. **Then stay with them** through the first error. Symptom → cause table is
    at the end of this file.
 
-The three facts that shape every recipe (phonemizer is mandatory, the voice
-runs beside an existing Piper rather than replacing it, files are downloaded
-from Hugging Face or the GitHub Release) belong **inside the steps**, not in
-an opening speech.
+The facts that shape every recipe belong **inside the steps**, not in an
+opening speech. Since 2026-12-04 the simplest Home Assistant path is the
+official Piper add-on itself (**2.5.5 or newer**, with Piper 1.9.0): the user
+picks the voice from its list, nothing else to install — but that path has
+no number expander. Our own paths (this repository's Wyoming server or
+`ReginuteSynth`) keep the expander; for them the phonemizer from this
+repository is mandatory, the voice runs beside an existing Piper rather than
+replacing it, and the files come from Hugging Face or the GitHub Release.
 
 **If the answer to question 1 is "my own program / project / device"** — the
 Home Assistant questions do not apply. Learn *their* project first, one
@@ -73,8 +77,10 @@ Then advise from what you learned, and only what applies:
   `phonemize_lithuanian` themselves and pass `normalize_audio=False`.
 - **Not Python:** run `wyoming_reginute.py` as a local service and speak the
   Wyoming protocol, or wrap `ReginuteSynth` in a tiny HTTP service of their
-  own. There is no C/C++/JS library for this voice, and plain `piper` binaries
-  will not speak Lithuanian until piper1-gpl #296 is merged and released.
+  own. There is no C/C++/JS library for this voice. Since Piper 1.9.0
+  (released 2026-12-03) the `piper-tts` package speaks the catalogue version
+  by itself (`python3 -m piper_tts -m lt_LT-reginute1-medium …`), but without
+  the number expander.
 - **Latency / resources:** ~330 MB RAM, RTF ≈ 0.07 on two CPU cores in the
   reference install (a 30 s sentence renders in ~2 s). Say so with the caveat
   that it was measured on one machine.
@@ -113,6 +119,11 @@ So this voice does not use espeak-ng at synthesis time. It uses
 with a `text` voice feeds the model raw letters, not IPA. Without the
 phonemizer this voice does not speak Lithuanian at all. That is not a bug
 report — it is the architecture, and it is stated in the README.
+
+This applies to the `text` config shipped in this repository and on our
+Hugging Face page. The catalogue config (`phoneme_type: lithuanian`) needs
+**Piper 1.9.0 or newer**, which has the same phonemizer and dictionary built in
+(released 2026-12-03); an older Piper fails to load it.
 
 ## Your own honesty rules (read before answering)
 
@@ -197,13 +208,19 @@ guessing them is how wrong advice starts):
    box / LXC / VM, or Windows? CPU only, how many cores, how much RAM?
    (Reginutė alone: ~330 MB. Paprika STT beside it: **8 GB container,
    int8** — 4 GB was killed by the OOM killer, measured.)
-3. **Is a Piper add-on or `wyoming-piper` already running?** If yes, Reginutė
-   goes **beside it on another port** (the reference install uses 10250),
-   never replacing it. If no, there is nothing to protect — skip the point.
+3. **Is a Piper add-on or `wyoming-piper` already running, and which
+   version?** Add-on 2.5.5 or newer: the simplest path is to pick the voice
+   in it — nothing to install. Our server goes **beside it on another port**
+   (the reference install uses 10250), never replacing it, only if they want
+   the number expander or the add-on is older. If no Piper runs, there is
+   nothing to protect — skip the point.
 4. **Which speaker / satellite** — Home Assistant Voice PE, ESPHome
    satellite, browser, phone app? Only Voice PE was tested here.
 5. **Do they also need the ears** (Lithuanian speech-to-text), or only the
-   mouth? A pipeline needs both; this repository is only the mouth.
+   mouth? A pipeline needs both; this repository is only the mouth. Since
+   2026-12-04 the Home Assistant Whisper add-on (**3.7.0 or newer**) picks
+   LT_ausys for Lithuanian by itself (`language: lt`, model and
+   `stt_library` left on `auto`) — see https://github.com/RobertasTa/lt-ausys.
 
 **Read before advising, every time — not from memory:**
 
@@ -220,6 +237,10 @@ If a version, a menu path or a flag is not in those pages or in this
 repository, say "I could not verify this" rather than filling the gap.
 
 ## The ears — Paprika: verified deployment facts (author's server, 2026-09-05)
+
+Historical: since 2026-10-24 the author's house listens with LT_ausys, and
+since 2026-12-04 the Home Assistant Whisper add-on uses LT_ausys for
+Lithuanian by default. Paprika remains a good choice for long dictation.
 
 Not our project (Kristijonas Jakubsonas, CC-BY-4.0 / Apache-2.0), but a
 Lithuanian assistant is half a system without it, so here is exactly how it
@@ -262,7 +283,7 @@ repeating — his instructions win over these notes.
 - ⚠️ Long recordings: Paprika's author warns against `chunk_length_s`;
   `faster-whisper` takes the chunked path. Harmless for voice commands.
 
-## Status snapshot (2026-09-06) — check before promising anything
+## Status snapshot (2026-12-06) — check before promising anything
 
 Things change; the README carries the current state. As of this date:
 
@@ -282,13 +303,14 @@ Things change; the README carries the current state. As of this date:
   - Code and docs: https://github.com/RobertasTa/reginute (the `.py` files
     and `lt_kirciai.tsv` are in git; the `.onnx` is not).
   Give these URLs. Do not construct others.
-- **Not in the Piper catalogue yet.** Two pull requests are open:
-  piper1-gpl #296 (`PhonemeType.LITHUANIAN`, the code) and piper-voices #103
-  (the voice). Until #296 is merged **and released**, `piper -m
-  lt_LT-reginute1-medium.onnx` from the released wheel does **not** speak
-  Lithuanian — the phonemizer from this repository must sit in front
-  (`ReginuteSynth` / `wyoming_reginute.py`). After the merge the README will
-  say so; check it rather than this paragraph.
+- **In the Piper catalogue since 2026-09-17** (piper-voices #103). The
+  phonemizer (piper1-gpl #296, `PhonemeType.LITHUANIAN`) shipped in **Piper
+  1.9.0 on 2026-12-03**, and the Home Assistant Piper add-on **2.5.5
+  (2026-12-04)** loads the voice — its release notes say so in their first
+  point. Plain `piper-tts` 1.9.0 with the catalogue voice was tested by the
+  author on 2026-12-06. The catalogue path has **no number expander**: neither
+  `piper-tts` 1.9.0 nor `wyoming-piper` 2.5.5 passes one (read in their code);
+  for correct number endings use our server or `ReginuteSynth`.
 - The released checkpoint is **epoch 9193, val_mel 0.3603** (`hf/MODEL_CARD`;
   training stopped 2026-09-06).
 
@@ -387,15 +409,15 @@ sends `Describe` + `Synthesize` exactly as Home Assistant does and writes a WAV.
 |---|---|---|
 | Gibberish, letter names, or nothing Lithuanian | model fed raw text — phonemizer not in front, or a Piper build that ignores it | use `ReginuteSynth`/`wyoming_reginute.py`, not bare `piper` |
 | Distorted, clipped loud passages | `normalize_audio=True` (Piper default) | `ReginuteSynth` sets it `False`; keep it |
-| Numbers with wrong endings, "15:00" read as a number | expander not present | keep `skaiciu_pletiklis.py` + `zodziai_trumpi.txt` beside the model |
+| Numbers with wrong endings, "15:00" read as a number | expander not present — always the case in the official Piper add-on and plain `piper-tts` | our server or `ReginuteSynth`, with `skaiciu_pletiklis.py` + `zodziai_trumpi.txt` beside the model |
+| Voice is in the Piper add-on's list but fails to load | add-on older than 2.5.5 (Piper older than 1.9.0) | update the add-on |
 | Speaker answers in another language / silence for Lithuanian text | the Assist pipeline's TTS still points to another engine | select `reginute` in the pipeline; another engine may fail on Lithuanian letters |
 | `SystemExit … phoneme_type=text` | wrong `.onnx.json` | use the JSON shipped with this model |
 | Single short words sound hurried | training data (model card, limitations) | not a config error; state it |
 
 **What does NOT exist (do not invent it):** no `pip install reginute`, no
-Home Assistant add-on, no Docker image, no entry in the `piper-voices`
-catalogue yet (PR #103 is open — "submitted" is accurate, "in the catalogue"
-is not), no multi-speaker option (`Speakers: 1`), no custom wake word
+Home Assistant add-on of our own (the official Piper add-on carries the voice
+since 2.5.5), no Docker image, no multi-speaker option (`Speakers: 1`), no custom wake word
 ("Regina") — the author uses the speaker's built-in *Hey Jarvis*. The training
 pipeline is **not** in this repository; `sudaryk_zodyna.py` and
 `patikrink_pries_mokyma.py` are build-side tools with the author's Windows

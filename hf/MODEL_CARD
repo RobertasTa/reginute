@@ -48,14 +48,14 @@ synthesis time, because espeak-ng misplaces Lithuanian stress in roughly half
 of the words against the corpus' gold annotation.
 
 Text must therefore be phonemized by `phonemize_lithuanian.py` (shipped with
-the voice; submitted as a `PhonemeType.LITHUANIAN` contribution to piper1-gpl)
+the voice; part of Piper itself as `PhonemeType.LITHUANIAN` since 1.9.0)
 together with the stress dictionary `lt_kirciai.tsv`. Plain Piper without the
 phonemizer feeds the model raw letters and will not produce Lithuanian.
 
 Two configs exist for the same model, on purpose:
 
 * **piper-voices catalogue:** `"phoneme_type": "lithuanian"` — Piper runs the
-  phonemizer itself (needs a Piper that includes the piper1-gpl contribution;
+  phonemizer itself (needs Piper 1.9.0 or newer, released 2026-12-03;
   an older Piper refuses to load the voice with a clear error rather than
   producing noise). Put `lt_kirciai.tsv` from this repo next to the model or
   pass `--data-dir`; the catalogue folder holds only the model and config,

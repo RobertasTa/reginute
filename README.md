@@ -31,6 +31,10 @@ Sukūrė Claude (Anthropic AI) kartu su savo draugu žmogumi Robertu. Padaryta s
 > epochų val_mel pakeitė 0,0015, o ausis skirtumo nebegirdėjo. Modelis —
 > [Hugging Face](https://huggingface.co/RobertasTa/lt_LT-reginute1-medium).
 > Šis aprašas rašytas **darant**, ne po to.
+>
+> **Nuo 2026-12-04 Reginutė kalba tiesiai iš Home Assistant Piper priedo**
+> (2.5.5, su Piper 1.9.0): užtenka ją pasirinkti iš balsų sąrašo. Žr.
+> „Paprasčiausia — Piper 1.9.0 ir Home Assistant“ žemiau.
 
 Reginutė — lietuviškas balsas [Piper](https://github.com/OHF-Voice/piper1-gpl)
 sintezatoriui, išmokytas iš Vilniaus universiteto **LIEPA** garsyno
@@ -47,16 +51,18 @@ anotaciją). Todėl
 (`lt_kirciai.tsv`, sudarytu iš LIEPOS anotacijų ir Arūno Smaliuko
 `g2p-lt-lexicon`, abu CC-BY-4.0).
 
-**Vadinasi balsui reikia fonemizatoriaus, kad prakalbėtų.** Grynas Piperis su
-`text` tipo balsu modeliui paduoda plikas raides, ne IPA — lietuviškai jis
-nekalbės. Kol `phonemize_lithuanian` nėra įlietas į piper1-gpl, šio katalogo
-modulis turi stovėti prieš modelį. Abu diegimo keliai žemiau jį įtraukia.
+**Vadinasi balsui reikia fonemizatoriaus, kad prakalbėtų.** Nuo **Piper 1.9.0**
+(išleistas 2026-12-03) jis su visu žodynu yra pačiame Piperyje, todėl
+oficialaus katalogo Reginutė (`phoneme_type: lithuanian`) kalba be jokių
+papildomų failų. Šio katalogo konfigas yra `text` tipo: su juo grynas Piperis
+modeliui paduotų plikas raides, ne IPA, todėl čia modulis turi stovėti prieš
+modelį. Diegimo keliai A ir B žemiau jį įtraukia.
 
 ## Kas čia guli
 
 | Kelias | Kas tai |
 |---|---|
-| `phonemize_lithuanian.py` | Fonemizatorius: espeak-ng IPA po žodį → kirtis iš žodyno → trys priegaidės ženklai (`ˈ ˌ ˋ`). Parašytas Piperio `phonemize_japanese.py` pavidalu, skirtas pateikti kaip PR. |
+| `phonemize_lithuanian.py` | Fonemizatorius: espeak-ng IPA po žodį → kirtis iš žodyno → trys priegaidės ženklai (`ˈ ˌ ˋ`). Parašytas Piperio `phonemize_japanese.py` pavidalu; įlietas į piper1-gpl ir nuo Piper 1.9.0 keliauja su pačiu Piperiu. |
 | `lt_kirciai.tsv` | Kirčių žodynas, 189 262 žodžių formos, 3 MB. Antras stulpelis — kelinta balsių grupė kirčiuota, trečias — priegaidės ženklas. |
 | `lt_raides.tsv`, `lt_kreipiniai.tsv` | Dar dvi fonemizatoriaus lentelės: raidžių vardai, kai žodis skaitomas paraidžiui (espeak z ir ž taria vienodai), ir kreipiniai (šauksmininkas: „mãma" kreipiantis, „mamà" apie ją). Laikykite šalia fonemizatoriaus. |
 | `zodziai_trumpi.txt` | Trumpų žodžių sąrašas skaičių ir santrumpų plėtikliui. |
@@ -70,6 +76,29 @@ modulis turi stovėti prieš modelį. Abu diegimo keliai žemiau jį įtraukia.
 | `docs/` | Diegimo ir testavimo užrašai, rašyti serverio testų metu. `DU_ASISTENTAI_HA.md` — kaip viena Voice PE kolonėlė kalba dviem kalbomis su dviem žadinimo žodžiais (patikrinta gyvai). |
 | `AI_CONSULTANT_BRIEF.md` | Jei ką nors klausit dirbtinio intelekto apie šitą balsą — duokit jam pirma šitą failą. Ten surašyta, ko negalima teigti (pvz. „pirmas lietuviškas TTS" — netiesa) ir kokios yra žinomos ribos. |
 | `sudaryk_zodyna.py`, `patikrink_pries_mokyma.py` | Statybos įrankiai (žodyno sudarymas, mokymo atitikties patikra). Turi Windows kelius; vartotojui nereikalingi. |
+
+## Paprasčiausia — Piper 1.9.0 ir Home Assistant
+
+Reginutė yra oficialiame Piper kataloge, o nuo Piper 1.9.0 lietuviškas
+fonemizatorius yra pačiame Piperyje, tad papildomų failų nereikia.
+
+**Home Assistant:** atnaujinkite Piper priedą iki **2.5.5** ar naujesnio ir
+Assist konvejeryje kaip balsą pasirinkite Reginutę (`lt_LT-reginute1-medium`).
+Priedo 2.5.5 leidimo pastabose tai parašyta pirmu punktu.
+
+**Grynas Piper:**
+
+```bash
+pip install "piper-tts>=1.9.0"
+python3 -m piper_tts.download_voices lt_LT-reginute1-medium
+python3 -m piper_tts -m lt_LT-reginute1-medium -f laba.wav -- "Laba diena."
+```
+
+Išbandyta 2026-12-06 su Piper 1.9.0.
+
+⚠️ Šiuo keliu **skaičių plėtiklio nėra**: skaitmenis Piper skaito per espeak-ng,
+dažnai ne tais linksniais („2000 eurų“, laikas). Jei tai svarbu, rinkitės
+kelią A arba B žemiau: juose plėtiklis įjungtas.
 
 ## Diegimas A — grynas Piper (be Home Assistant)
 
@@ -157,11 +186,14 @@ dokumentuotai prasimano tekstą ant tylos, tad ilgam įrašui verčiau jo repo
 `transcribe_file.py`.
 
 **Nuo 2026-10-24 — greitesnės ausys procesoriui: [LT_ausys](https://github.com/RobertasTa/lt-ausys).**
-Tai Kristijono [kmynas](https://huggingface.co/kristijonas/kmynas-parakeet-lt-v4)
-(Parakeet-TDT, LIEPA-3), mūsų perkeltas į ONNX. Tame pačiame mini PC balso
-komandą jis atpažįsta per 0,21 s (Paprika — 3,55 s), skaitomoje kalboje
-(FLEURS) klysta 10,6 % žodžių (Paprika — 12,0 %). Dabar mūsų namuose ausys —
-LT_ausys, burna — Ingutė.
+Nuo 2026-11-15 tai Datolabs [Upelis](https://huggingface.co/datolabs/upelis-0.6b-lt-v1)
+(NVIDIA Nemotron, mokytas su LIEPA-3 ir Common Voice), iki tol — Kristijono
+[kmynas](https://huggingface.co/kristijonas/kmynas-parakeet-lt-v4); abu mūsų
+perkelti į ONNX. Tame pačiame mini PC balso komandą LT_ausys atpažįsta per
+0,18 s (Paprika — 3,55 s), skaitomoje kalboje (FLEURS) klysta 8,3 % žodžių
+(Paprika — 12,0 %). Nuo 2026-12-04 jas lietuvių kalbai pats parenka Home
+Assistant Whisper priedas (3.7.0). Dabar mūsų namuose ausys — LT_ausys,
+burna — Ingutė.
 
 Kaip mūsų namuose lietuviškas Assist konvejeris sukosi šalia rusiško (tada — Paprika
 ir Reginutė), žr. `docs/DU_ASISTENTAI_HA.md`.
@@ -218,9 +250,10 @@ nebūtina, o tas pats serveris tinka ir [Ingutei](https://github.com/RobertasTa/
 ⚠️ Iki 2026-10-24 serveris **visiems** balsams duodavo 1.30 ir vardą `reginute1`:
 Ingutė, paleista juo be `--length-scale 1.15`, kalbėjo ~13 % lėčiau, ištęstai.
 
-Kai išeis Piper 1.9.0 (lietuviškas fonemizatorius jau įlietas į `piper1-gpl`),
-Reginutė turėtų veikti tiesiai iš Home Assistant Piper priedo, ir šio serverio
-nebereikės. Tai mūsų lūkestis — patikrinsim, kai išeis.
+Nuo 2026-12-04 Reginutė veikia ir tiesiai iš Home Assistant Piper priedo
+(2.5.5, su Piper 1.9.0), žr. „Paprasčiausia“ aukščiau. Šis serveris lieka, jei
+norite skaičių plėtiklio (priedas skaičius skaito per espeak-ng, dažnai ne tais
+linksniais) arba jei jūsų Piper priedas senesnis nei 2.5.5.
 
 LXC konteinerio parametrai ir mūsų gyvo diegimo eiga — `docs/DIEGIMAS_SERVERYJE.md`.
 Kaip viena kolonėlė kalba dviem kalbomis (du žadinimo žodžiai, du asistentai)

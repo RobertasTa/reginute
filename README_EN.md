@@ -34,6 +34,10 @@ a translator.*
 > moved val_mel by 0.0015 and the listener no longer heard a difference. The
 > model: [Hugging Face](https://huggingface.co/RobertasTa/lt_LT-reginute1-medium).
 > This README is written *while* doing, not after.
+>
+> **Since 2026-12-04 Reginutė speaks straight from the Home Assistant Piper
+> add-on** (2.5.5, with Piper 1.9.0): just pick her from the voice list. See
+> "Simplest — Piper 1.9.0 and Home Assistant" below.
 
 Reginutė is a Lithuanian voice for [Piper](https://github.com/OHF-Voice/piper1-gpl),
 trained on the **LIEPA** speech corpus of Vilnius University (a professional
@@ -49,17 +53,19 @@ phonemizer (`phonemize_lithuanian.py`) and a 189k-word stress dictionary
 (`lt_kirciai.tsv`, built from the LIEPA annotations and Arūnas Smaliukas'
 `g2p-lt-lexicon`, both CC-BY-4.0).
 
-**This means the voice needs the phonemizer to speak.** Plain Piper with a
-`text` voice feeds the model raw letters, not IPA — it will not produce
-Lithuanian. Until `phonemize_lithuanian` is merged into piper1-gpl, the module
-in this repository has to sit in front of the model. Both install paths below
-include it.
+**This means the voice needs the phonemizer to speak.** Since **Piper 1.9.0**
+(released 2026-12-03) it ships inside Piper together with the whole dictionary,
+so Reginutė from the official catalogue (`phoneme_type: lithuanian`) speaks
+with no extra files. The config in this repository is of the `text` type:
+with it, plain Piper would feed the model raw letters, not IPA, so here the
+module has to sit in front of the model. Install paths A and B below include
+it.
 
 ## What's in here
 
 | Path | What it is |
 |---|---|
-| `phonemize_lithuanian.py` | The phonemizer: espeak-ng IPA per word → dictionary stress → three accent marks (`ˈ ˌ ˋ`). Written in the shape of Piper's `phonemize_japanese.py`, intended as a PR to piper1-gpl. |
+| `phonemize_lithuanian.py` | The phonemizer: espeak-ng IPA per word → dictionary stress → three accent marks (`ˈ ˌ ˋ`). Written in the shape of Piper's `phonemize_japanese.py`; merged into piper1-gpl and shipped with Piper itself since 1.9.0. |
 | `lt_kirciai.tsv` | Stress dictionary, 189 262 word forms, 3 MB. Column 2 = index of the stressed vowel group, column 3 = accent mark. |
 | `lt_raides.tsv`, `lt_kreipiniai.tsv` | Two more phonemizer tables: letter names for spelled-out words (espeak says z and ž the same) and vocatives ("mãma" when you speak to her, "mamà" about her). Keep them next to the phonemizer. |
 | `zodziai_trumpi.txt` | Short word list used by the number/abbreviation expander. |
@@ -71,6 +77,29 @@ include it.
 | `docs/` | Installation and testing notes, written during the server tests. `DU_ASISTENTAI_HA.md` — how one Voice PE speaker runs two languages with two wake words (verified live; LT, EN to follow). |
 | `AI_CONSULTANT_BRIEF.md` | If you ask an AI about this voice, give it this file first. It lists what must not be claimed (e.g. "the first Lithuanian TTS" — untrue) and the known limitations. |
 | `sudaryk_zodyna.py`, `patikrink_pries_mokyma.py` | Build-side tools (dictionary builder, training-parity check). Contain Windows paths; not needed by users. |
+
+## Simplest — Piper 1.9.0 and Home Assistant
+
+Reginutė is in the official Piper catalogue, and since Piper 1.9.0 the
+Lithuanian phonemizer is part of Piper itself, so no extra files are needed.
+
+**Home Assistant:** update the Piper add-on to **2.5.5** or newer and pick
+Reginutė (`lt_LT-reginute1-medium`) as the voice in your Assist pipeline. The
+2.5.5 release notes say so in their first point.
+
+**Plain Piper:**
+
+```bash
+pip install "piper-tts>=1.9.0"
+python3 -m piper_tts.download_voices lt_LT-reginute1-medium
+python3 -m piper_tts -m lt_LT-reginute1-medium -f laba.wav -- "Laba diena."
+```
+
+Tested on 2026-12-06 with Piper 1.9.0.
+
+⚠️ This path has **no number expander**: Piper reads digits through espeak-ng,
+often with the wrong case endings ("2000 eurų", clock times). If that matters,
+take path A or B below; they have the expander switched on.
 
 ## Install path A — plain Piper (no Home Assistant)
 
@@ -158,11 +187,14 @@ decoder is documented to invent text on silence, so a long recording deserves
 `transcribe_file.py` from his repo instead.
 
 **Since 2026-10-24 — faster ears for a CPU: [LT_ausys](https://github.com/RobertasTa/lt-ausys).**
-It is Kristijonas's [kmynas](https://huggingface.co/kristijonas/kmynas-parakeet-lt-v4)
-(Parakeet-TDT, LIEPA-3), exported by us to ONNX. On the same mini PC it
-transcribes a voice command in 0.21 s (Paprika: 3.55 s) and gets 10.6 % of the
-words wrong on read speech (FLEURS; Paprika 12.0 %). Our house now runs
-LT_ausys as the ears and Ingutė as the mouth.
+Since 2026-11-15 it is Datolabs' [Upelis](https://huggingface.co/datolabs/upelis-0.6b-lt-v1)
+(NVIDIA Nemotron, trained on LIEPA-3 and Common Voice), before that
+Kristijonas's [kmynas](https://huggingface.co/kristijonas/kmynas-parakeet-lt-v4);
+both exported by us to ONNX. On the same mini PC LT_ausys transcribes a voice
+command in 0.18 s (Paprika: 3.55 s) and gets 8.3 % of the words wrong on read
+speech (FLEURS; Paprika 12.0 %). Since 2026-12-04 the Home Assistant Whisper
+add-on (3.7.0) picks it for Lithuanian by itself. Our house now runs LT_ausys
+as the ears and Ingutė as the mouth.
 
 How a Lithuanian Assist pipeline ran next to a Russian one in our house (with
 Paprika and Reginutė at the time): `docs/DU_ASISTENTAI_HA.md`.
@@ -222,10 +254,10 @@ same server runs [Ingutė](https://github.com/RobertasTa/ingute) too.
 `reginute1`: Ingutė run through it without `--length-scale 1.15` spoke about
 13 % slower, stretched.
 
-Once Piper 1.9.0 is released (the Lithuanian phonemizer is already merged into
-`piper1-gpl`), Reginutė should work straight from the Home Assistant Piper
-add-on, and this server will no longer be needed. That is our expectation — we
-will check it when it is out.
+Since 2026-12-04 Reginutė also works straight from the Home Assistant Piper
+add-on (2.5.5, with Piper 1.9.0), see "Simplest" above. This server stays for
+when you want the number expander (the add-on reads numbers through espeak-ng,
+often with the wrong case endings) or your Piper add-on is older than 2.5.5.
 
 Container settings and the log of our live install: `docs/DIEGIMAS_SERVERYJE.md`
 (Lithuanian).

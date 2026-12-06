@@ -127,9 +127,9 @@
   <div class="grid">
     <div class="card"><h3>Veikia be interneto</h3><p>Balsas gyvena jūsų kompiuteryje ar namų serveryje. Jokios paskyros, jokio API rakto, jokio mėnesinio mokesčio, jokio simbolių limito. Tekstas niekur neišeina.</p></div>
     <div class="card"><h3>Kirčiuoja</h3><p>Lietuvių kalba turi tris priegaides, o standartinis espeak-ng kirtį deda ne tame skiemenyje maždaug pusėje žodžių. Todėl šis balsas espeak kirčiavimo nenaudoja: kirtis imamas iš 189 262 žodžių formų žodyno.</p></div>
-    <div class="card"><h3>Skaičiai teisingais linksniais</h3><p>„Kompensacija nuo 2000 eurų“, „15:30“, „25 °C“ — skaičiai, laikas, matai ir santrumpos išplečiami į žodžius prieš sintezę, o ne skaitomi po skaitmenį.</p></div>
-    <div class="card"><h3>Home Assistant</h3><p>Prisijungia per Wyoming protokolą savo portu, šalia esamo Piper priedo — nieko, kas jau veikia, neliečia. Patikrinta gyvai su Voice PE kolonėle.</p></div>
-    <div class="card"><h3>Piper kataloge lietuvių nebuvo</h3><p>Latvių balsas ten yra nuo 2024 m. spalio, estų — nuo 2026 m. rugpjūčio. Lietuvių nebuvo niekada — iki 2026 m. rugsėjo 17-osios, kai Reginutė tapo pirmuoju lietuvišku balsu oficialiame kataloge. Home Assistant Piper priede ji turėtų atsirasti su Piper 1.9.0 (dar neišleistas).</p></div>
+    <div class="card"><h3>Skaičiai teisingais linksniais</h3><p>„Kompensacija nuo 2000 eurų“, „15:30“, „25 °C“ — skaičiai, laikas, matai ir santrumpos išplečiami į žodžius prieš sintezę, o ne skaitomi po skaitmenį. Tai daro mūsų serveris ir Python kelias; Home Assistant Piper priedas plėtiklio neturi.</p></div>
+    <div class="card"><h3>Home Assistant</h3><p>Nuo 2026-12-04 — tiesiai iš Piper priedo (2.5.5): užtenka pasirinkti iš balsų sąrašo. Mūsų Wyoming serveris su skaičių plėtikliu sukasi šalia esamo Piper priedo savo portu ir nieko, kas jau veikia, neliečia; patikrintas gyvai su Voice PE kolonėle.</p></div>
+    <div class="card"><h3>Piper kataloge lietuvių nebuvo</h3><p>Latvių balsas ten yra nuo 2024 m. spalio, estų — nuo 2026 m. rugpjūčio. Lietuvių nebuvo niekada — iki 2026 m. rugsėjo 17-osios, kai Reginutė tapo pirmuoju lietuvišku balsu oficialiame kataloge. Nuo 2026-12-04 ji kalba ir Home Assistant Piper priede (2.5.5, su Piper 1.9.0).</p></div>
     <div class="card"><h3>Atvira licencija</h3><p>Kodas — GPL-3.0, balsas — CC-BY-4.0, paveldėta iš garsyno. Galima naudoti, keisti ir platinti, nurodžius kilmę. Modelis atsisiunčiamas visas, o ne nuomojamas.</p></div>
   </div>
 </section>
@@ -154,10 +154,12 @@
 
 <section class="wrap">
   <h2>Kaip pradėti</h2>
-  <p>Reikia išleisto <code>piper-tts</code> rato — jokio forko, jokių pataisų.
-  Balsui reikia ir kirčiuojančio fonemizatoriaus iš to paties katalogo: be jo
-  Piperis modeliui paduotų plikas raides ir lietuviškai nekalbėtų.</p>
-  <p>Du keliai, abu išbandyti švariame Linux konteineryje. <b>Home Assistant</b> — Wyoming serveris:
+  <p><b>Paprasčiausia.</b> Home Assistant: atnaujinkite Piper priedą iki 2.5.5 ar naujesnio ir Assist
+  konvejeryje kaip balsą pasirinkite Reginutę (<code>lt_LT-reginute1-medium</code>). Be Home Assistant:
+  <code>pip install "piper-tts>=1.9.0"</code> — nuo šios versijos kirčiuojantis fonemizatorius yra pačiame
+  Piperyje (<a href="https://github.com/RobertasTa/reginute#papras%C4%8Diausia--piper-190-ir-home-assistant">README, „Paprasčiausia“</a>).</p>
+  <p>Jei norite, kad skaičiai, laikas ir santrumpos skambėtų teisingais linksniais, rinkitės mūsų kelią su
+  plėtikliu; abu išbandyti švariame Linux konteineryje. <b>Home Assistant</b> — Wyoming serveris:
   atskira Python aplinka, visi failai iš Hugging Face ir systemd tarnyba, apie 5 minutes —
   <a href="https://github.com/RobertasTa/reginute#diegimas-b--home-assistant-per-wyoming">README, „Diegimas B“</a>.
   <b>Grynas Piper</b> (viena Python funkcija) —
@@ -173,9 +175,9 @@
   <div class="grid">
     <div class="card"><h3>Žaibiškai</h3><p>Balso komandą atpažįsta per 0,18 s. Whisper šeimos modeliai (ir Paprika) tame pačiame mini PC užtrunka 3,55 s: jie kiekvienai, net trumpiausiai frazei koduoja 30 sekundžių langą.</p></div>
     <div class="card"><h3>Be vaizdo plokštės</h3><p>Užtenka 4 procesoriaus branduolių ir 4 GB atminties — mini PC ar Proxmox konteinerio. Modelis — 0,7 GB.</p></div>
-    <div class="card"><h3>Tiksliau</h3><p>Skaitomoje kalboje (FLEURS) klysta 8,3 % žodžių, Paprika — 12,0 %. Home Assistant numatytasis Whisper <i>base</i> lietuviškai — 88 %.</p></div>
+    <div class="card"><h3>Tiksliau</h3><p>Skaitomoje kalboje (FLEURS) klysta 8,3 % žodžių, Paprika — 12,0 %. Whisper <i>base</i>, kurį Home Assistant lietuviams siūlė iki 2026-12-04, — 88 %.</p></div>
     <div class="card"><h3>Namie, ne debesyje</h3><p>Viskas sukasi jūsų kompiuteryje, niekur nieko nesiunčiama. Home Assistant ausis prijungia tuo pačiu Wyoming keliu kaip ir balsą.</p></div>
-    <div class="card"><h3>Kitas variklis — kitaip paleidžiama</h3><p>Paprika yra Whisper: ją leidžia <code>faster-whisper</code>, tas pats variklis, kurį naudoja įprastas Home Assistant Whisper priedas. LT_ausys — kito tipo modelis (transduseris, ONNX), ir to priedo jis savaime nesiūlo: mūsų pasiūlymas tai pridėti dar laukia peržiūros. Todėl ausys leidžiamos savu mažu Wyoming serveriu (Python aplinka arba Docker, apie 5 minutes, <a href="https://github.com/RobertasTa/lt-ausys/blob/main/README_lt.md#b-wyoming-serveris-bet-koks-linux-išbandyta-proxmox-lxc-konteineryje">receptas</a>) ir Home Assistant pridedamos kaip atskira Wyoming tarnyba. Paprika gali likti šalia kaip atsarga.</p></div>
+    <div class="card"><h3>Jau Home Assistant Whisper priede</h3><p>Paprika yra Whisper: ją leidžia <code>faster-whisper</code>, tas pats variklis, kurį naudoja įprastas Home Assistant Whisper priedas. LT_ausys — kito tipo modelis (transduseris, ONNX). Nuo 2026-12-04 Whisper priedas (3.7.0) lietuvių kalbai jį parenka pats: užtenka kalbos <code>lt</code> ir numatytųjų nustatymų. Su senesniu priedu ausys leidžiamos savu mažu Wyoming serveriu (Python aplinka arba Docker, apie 5 minutes, <a href="https://github.com/RobertasTa/lt-ausys/blob/main/README_lt.md#b-wyoming-serveris-bet-koks-linux-išbandyta-proxmox-lxc-konteineryje">receptas</a>) ir Home Assistant pridedamos kaip atskira Wyoming tarnyba. Paprika gali likti šalia kaip atsarga.</p></div>
     <div class="card"><h3>Mūsų namuose</h3><p>Nuo 2026-10-24 jomis klauso mūsų kolonėlė Alisa. Pirmą parą — 13 komandų iš 13, kiekviena per ~0,3 s, šeimininko balso papildomai nemokant. Tai vienų namų patirtis, ne matavimas.</p></div>
   </div>
   <p>Iki tol mūsų ausys buvo <a href="https://huggingface.co/kristijonas/paprika-whisper-lt-v3"><b>Paprika</b></a> —
